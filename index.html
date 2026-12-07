@@ -46,7 +46,7 @@ transition:transform 1.7s cubic-bezier(.5,0,.2,1),box-shadow 1.7s;box-shadow:0 0
 
 #cl .p{pointer-events:none}
 #cl canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#fw{position:absolute;left:50.6%;top:49.7%;width:4.6%;aspect-ratio:40/68;transform:translate(-50%,-100%);pointer-events:none}
+#fw{position:absolute;left:50.6%;top:49.7%;width:4.6%;aspect-ratio:40/68;transform:translate(-50%,-100%) rotate(calc(var(--bl,0)*22deg)) scaleY(calc(1 - var(--bl,0)*.3));transform-origin:50% 100%;pointer-events:none}
 #fw .fi{position:absolute;inset:0;transform-origin:50% 100%;transform:scale(0);opacity:0;transition:transform .7s cubic-bezier(.3,1.6,.5,1),opacity .3s}
 #fw svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 5px rgba(255,170,40,.95)) drop-shadow(0 0 14px rgba(255,140,20,.7))}
 #fw .gl{position:absolute;left:50%;top:60%;width:700%;aspect-ratio:1;transform:translate(-50%,-50%) scale(0);border-radius:50%;background:radial-gradient(circle,rgba(255,200,90,.55),rgba(255,170,60,.18) 40%,rgba(255,170,60,0) 70%);transition:transform .8s ease-out;mix-blend-mode:screen}
@@ -161,7 +161,7 @@ again.addEventListener('click',reset);
  const sc2=document.createElement('div');sc2.id='scene2';sc2.appendChild(msg);
  mk(LAY.find(l=>l.n==='arara'));const ar=sc.lastChild;ar.classList.add('cl2');sc2.appendChild(ar);
  document.getElementById('card').insertBefore(sc2,document.getElementById('frame'));
- let K=1,dirty=false,parts=[],lit=false,done=false,openedAt=0,W=1,H=1,acc=0,lt=0,confUntil=0,timer=0;
+ let fr=0,tonal=0,yb=new Float32Array(1024),mic='off',actx,an,stream,fbuf,tbuf,floor=0,calib=0,blowAcc=0,litAt=0,tipT=0,K=1,dirty=false,parts=[],lit=false,done=false,openedAt=0,W=1,H=1,acc=0,lt=0,confUntil=0,timer=0;
  function size(){const k=K=Math.min(devicePixelRatio||1,LOW?1:1.5);W=sc.clientWidth;H=sc.clientHeight;cv.width=W*k;cv.height=H*k;ctx.setTransform(k,0,0,k,0,0)}
  size();addEventListener('resize',size);
  const SPR=[30,42,54].map(h=>{const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d'),r=g.createRadialGradient(24,24,0,24,24,24);r.addColorStop(0,'hsla('+h+',100%,95%,1)');r.addColorStop(.25,'hsla('+h+',100%,65%,.85)');r.addColorStop(1,'hsla('+h+',100%,50%,0)');g.fillStyle=r;g.fillRect(0,0,48,48);return c});
@@ -178,9 +178,47 @@ again.addEventListener('click',reset);
    parts.push(fromTop?{t:1,x:Math.random()*W,y:-10*k,vx:(Math.random()-.5)*60*k,vy:(40+Math.random()*120)*k,life:0,max:3+Math.random()*2.5,w:(5+Math.random()*6)*k,r:0,rot:Math.random()*7,vr:(Math.random()-.5)*10,c:CC[i%CC.length],ph:Math.random()*7}
    :{t:1,x:W*.506,y:H*.51,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120*k,life:0,max:2.5+Math.random()*2,w:(5+Math.random()*6)*k,r:0,rot:Math.random()*7,vr:(Math.random()-.5)*14,c:CC[i%CC.length],ph:Math.random()*7})}
  }
- function light(){if(lit||done)return;lit=true;fw.classList.add('lit');tip.classList.add('on')}
+ function setTip(){const late=performance.now()-litAt>10000;tip.textContent=mic==='off'?'toque na vela! \u{1F382}':(mic==='on'&&late&&lit?'assopre ou toque na vela! \u{1F32C}\uFE0F':'assopre a vela! \u{1F32C}\uFE0F')}
+ function tapOK(){return mic==='off'||mic==='pending'||performance.now()-litAt>10000}
+ async function startMic(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(mic!=='off'||done||!AC||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return;
+  mic='pending';setTip();
+  try{
+   actx=new AC();if(actx.state==='suspended')actx.resume();
+   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+   if(done){stopMic();return}
+   const src=actx.createMediaStreamSource(stream);an=actx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;src.connect(an);
+   fbuf=new Float32Array(an.frequencyBinCount);tbuf=new Float32Array(an.fftSize);calib=0;floor=0;blowAcc=0;mic='on';setTip();
+  }catch(e){stopMic()}
+ }
+ function stopMic(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{actx&&actx.close()}catch(e){}stream=an=actx=null;mic='off';setTip()}
+ function detect(dt){
+  an.getFloatTimeDomainData(tbuf);let sq=0;for(let i=0;i<tbuf.length;i++)sq+=tbuf[i]*tbuf[i];const rms=Math.sqrt(sq/tbuf.length);
+  an.getFloatFrequencyData(fbuf);
+  const bw=actx.sampleRate/an.fftSize,b1=Math.max(1,Math.round(300/bw)),b2=Math.round(3000/bw),b3=Math.round(6000/bw);
+  let eL=0,eT=0,lg=0,am=0,n=0;
+  for(let i=1;i<b3;i++){const pw=Math.pow(10,fbuf[i]/10);eT+=pw;if(i<b1)eL+=pw;else if(i<b2){lg+=Math.log(pw+1e-20);am+=pw;n++}}
+  const flat=n?Math.exp(lg/n)/(am/n+1e-20):0,low=eL/(eT+1e-20);
+  if((fr++%3)===0){/* periodicidade (voz) */
+   const N=tbuf.length,sr=actx.sampleRate,lmin=Math.floor(sr/400),lmax=Math.min(Math.floor(sr/80),N-200),M=N-lmax;
+   for(let i=1;i<N;i++)yb[i]=tbuf[i]-.97*tbuf[i-1];
+   let e0=0;for(let i=0;i<M;i++)e0+=yb[i]*yb[i];
+   let best=0;
+   for(let l=lmin;l<=lmax;l++){let c=0,el=0;for(let i=0;i<M;i++){const v=yb[i+l];c+=yb[i]*v;el+=v*v}const r=c/Math.sqrt(e0*el+1e-20);if(r>best)best=r}
+   tonal=best}
+  if(calib<.6){calib+=dt;floor=floor?floor*.9+rms*.1:rms;return}
+  const thr=Math.max(.02,floor*3),ok=rms>thr&&flat>.1&&low>.25&&tonal<.5;
+  if(rms<thr*.8)floor=floor*.98+rms*.02;
+  window.__dbg={rms,thr,flat,low,tonal,ok};
+  blowAcc=ok?blowAcc+dt:Math.max(0,blowAcc-dt*1.2);
+  const bl=Math.min(1,blowAcc/.55);fw.style.setProperty('--bl',bl.toFixed(2));
+  if(bl>.15)sparks(1,.5,false);
+  if(blowAcc>=.55)boom();
+ }
+ function light(){if(lit||done)return;lit=true;litAt=performance.now();fw.classList.add('lit');tip.classList.add('on');setTip()}
  function boom(){
-  done=true;lit=false;fw.classList.remove('lit');tip.classList.remove('on');
+  done=true;lit=false;stopMic();fw.style.removeProperty('--bl');fw.classList.remove('lit');tip.classList.remove('on');
   bang.classList.remove('go');void bang.offsetWidth;bang.classList.add('go');
   sparks(110,1.4,true);confetti(50,false);setTimeout(()=>sparks(60,1.2,true),90);confUntil=performance.now()+4500;
   msg.classList.add('on');
@@ -189,7 +227,7 @@ again.addEventListener('click',reset);
  function loop(t){
   const dt=Math.min((t-lt)/1000||0,.05);lt=t;
   if(parts.length||dirty)ctx.clearRect(0,0,W,H);dirty=parts.length>0;
-  if(lit){acc+=dt*12;while(acc>=1){acc--;sparks(1,.5,false)}}
+  if(lit){acc+=dt*12;while(acc>=1){acc--;sparks(1,.5,false)}if(mic==='on'&&an)detect(dt);if(mic==='on'&&t-tipT>1000){tipT=t;setTip()}}
   if(t<confUntil){acc+=dt*28;while(acc>=1){acc--;confetti(1,true)}}
   if(parts.length){
    const g=W/500*260,k=W/500;
@@ -203,11 +241,11 @@ again.addEventListener('click',reset);
   requestAnimationFrame(loop)
  }
  requestAnimationFrame(loop);
- cover.addEventListener('click',()=>{openedAt=performance.now();clearTimeout(timer);timer=setTimeout(()=>{if(isOpen)light()},1900)});
+ cover.addEventListener('click',()=>{startMic();openedAt=performance.now();clearTimeout(timer);timer=setTimeout(()=>{if(isOpen)light()},1900)});
  again.addEventListener('click',unlight);
  document.addEventListener('click',e=>{
   if(!isOpen||performance.now()-openedAt<1900||e.target.closest('#again'))return;
-  if(lit){const r=hit.getBoundingClientRect(),pd=14;
+  if(lit){if(!tapOK())return;const r=hit.getBoundingClientRect(),pd=14;
    if(e.clientX>=r.left-pd&&e.clientX<=r.right+pd&&e.clientY>=r.top-pd&&e.clientY<=r.bottom+pd)boom()}
   else if(done){sparks(40,1.2,true);confetti(25,false);confUntil=performance.now()+1500}
  });
