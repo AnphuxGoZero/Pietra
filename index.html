@@ -161,7 +161,7 @@ again.addEventListener('click',reset);
  const sc2=document.createElement('div');sc2.id='scene2';sc2.appendChild(msg);
  mk(LAY.find(l=>l.n==='arara'));const ar=sc.lastChild;ar.classList.add('cl2');sc2.appendChild(ar);
  document.getElementById('card').insertBefore(sc2,document.getElementById('frame'));
- let fr=0,tonal=0,yb=new Float32Array(1024),mic='off',actx,an,stream,fbuf,tbuf,floor=0,calib=0,blowAcc=0,litAt=0,tipT=0,K=1,dirty=false,parts=[],lit=false,done=false,openedAt=0,W=1,H=1,acc=0,lt=0,confUntil=0,timer=0;
+ let dbgEl=null,fr=0,tonal=0,yb=new Float32Array(1024),mic='off',actx,an,stream,fbuf,tbuf,floor=0,calib=0,blowAcc=0,litAt=0,tipT=0,K=1,dirty=false,parts=[],lit=false,done=false,openedAt=0,W=1,H=1,acc=0,lt=0,confUntil=0,timer=0;
  function size(){const k=K=Math.min(devicePixelRatio||1,LOW?1:1.5);W=sc.clientWidth;H=sc.clientHeight;cv.width=W*k;cv.height=H*k;ctx.setTransform(k,0,0,k,0,0)}
  size();addEventListener('resize',size);
  const SPR=[30,42,54].map(h=>{const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d'),r=g.createRadialGradient(24,24,0,24,24,24);r.addColorStop(0,'hsla('+h+',100%,95%,1)');r.addColorStop(.25,'hsla('+h+',100%,65%,.85)');r.addColorStop(1,'hsla('+h+',100%,50%,0)');g.fillStyle=r;g.fillRect(0,0,48,48);return c});
@@ -189,10 +189,12 @@ again.addEventListener('click',reset);
    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
    if(done){stopMic();return}
    const src=actx.createMediaStreamSource(stream);an=actx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;src.connect(an);
+   if(actx.state!=='running')actx.resume();
    fbuf=new Float32Array(an.frequencyBinCount);tbuf=new Float32Array(an.fftSize);calib=0;floor=0;blowAcc=0;mic='on';setTip();
   }catch(e){stopMic()}
  }
- function stopMic(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{actx&&actx.close()}catch(e){}stream=an=actx=null;mic='off';setTip()}
+ if(/[?&]debug\b/.test(location.search)){dbgEl=document.createElement('div');dbgEl.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;font:12px monospace;background:#000c;color:#0f0;padding:6px;pointer-events:none';dbgEl.textContent='debug: aguardando microfone...';document.body.appendChild(dbgEl)}
+ function stopMic(){if(dbgEl&&!done)dbgEl.textContent='mic desligado/negado';try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{actx&&actx.close()}catch(e){}stream=an=actx=null;mic='off';setTip()}
  function detect(dt){
   an.getFloatTimeDomainData(tbuf);let sq=0;for(let i=0;i<tbuf.length;i++)sq+=tbuf[i]*tbuf[i];const rms=Math.sqrt(sq/tbuf.length);
   an.getFloatFrequencyData(fbuf);
@@ -208,9 +210,9 @@ again.addEventListener('click',reset);
    for(let l=lmin;l<=lmax;l++){let c=0,el=0;for(let i=0;i<M;i++){const v=yb[i+l];c+=yb[i]*v;el+=v*v}const r=c/Math.sqrt(e0*el+1e-20);if(r>best)best=r}
    tonal=best}
   if(calib<.6){calib+=dt;floor=floor?floor*.9+rms*.1:rms;return}
-  const thr=Math.max(.02,floor*3),ok=rms>thr&&flat>.1&&low>.25&&tonal<.5;
+  const thr=Math.max(.012,floor*2.5),ok=(rms>thr&&(low>.93||((low>.2||flat>.08)&&tonal<.6)))||(rms>.12&&tonal<.75);
   if(rms<thr*.8)floor=floor*.98+rms*.02;
-  window.__dbg={rms,thr,flat,low,tonal,ok};
+  window.__dbg={rms,thr,flat,low,tonal,ok};if(dbgEl)dbgEl.textContent='mic '+actx.state+' rms '+rms.toFixed(3)+' lim '+thr.toFixed(3)+' flat '+flat.toFixed(2)+' grave '+low.toFixed(2)+' tonal '+tonal.toFixed(2)+(ok?' SOPRO':'')+' acc '+blowAcc.toFixed(2);
   blowAcc=ok?blowAcc+dt:Math.max(0,blowAcc-dt*1.2);
   const bl=Math.min(1,blowAcc/.55);fw.style.setProperty('--bl',bl.toFixed(2));
   if(bl>.15)sparks(1,.5,false);
@@ -243,6 +245,7 @@ again.addEventListener('click',reset);
  requestAnimationFrame(loop);
  cover.addEventListener('click',()=>{startMic();openedAt=performance.now();clearTimeout(timer);timer=setTimeout(()=>{if(isOpen)light()},1900)});
  again.addEventListener('click',unlight);
+ document.addEventListener('pointerdown',()=>{if(actx&&actx.state==='suspended')actx.resume()},true);
  document.addEventListener('click',e=>{
   if(!isOpen||performance.now()-openedAt<1900||e.target.closest('#again'))return;
   if(lit){if(!tapOK())return;const r=hit.getBoundingClientRect(),pd=14;
