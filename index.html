@@ -59,10 +59,10 @@ transition:transform 1.7s cubic-bezier(.5,0,.2,1),box-shadow 1.7s;box-shadow:0 0
 @keyframes gk{0%{opacity:.85}100%{opacity:1}}
 
 #hit{position:absolute;left:41.5%;top:42%;width:15%;height:19%;cursor:pointer;pointer-events:auto}
-#tip{position:absolute;left:50.6%;top:36.5%;transform:translateX(-50%);white-space:nowrap;font:800 calc(var(--u)*38)/1 'Baloo 2','Trebuchet MS',sans-serif;color:#fff;background:#ff6fa5;padding:calc(var(--u)*10) calc(var(--u)*24);border-radius:99px;box-shadow:0 calc(var(--u)*5) 0 #c93d78;opacity:0;pointer-events:none;transition:opacity .5s;animation:tb .8s ease-in-out infinite alternate}
-#tip::after{content:"";position:absolute;left:50%;bottom:calc(var(--u)*-12);transform:translateX(-50%);border:calc(var(--u)*12) solid transparent;border-top-color:#ff6fa5;border-bottom:0}
+#tip{position:absolute;left:50.6%;bottom:57.4%;transform:translateX(-50%);white-space:pre;text-align:center;font:800 calc(var(--u)*68)/1.1 'Baloo 2','Trebuchet MS',sans-serif;color:#fff;background:#ff6fa5;padding:calc(var(--u)*16) calc(var(--u)*30);border-radius:calc(var(--u)*56);box-shadow:0 calc(var(--u)*5) 0 #c93d78;opacity:0;pointer-events:none;transition:opacity .5s;animation:tb .8s ease-in-out infinite alternate}
+#tip::after{content:"";position:absolute;left:50%;bottom:calc(var(--u)*-18);transform:translateX(-50%);border:calc(var(--u)*18) solid transparent;border-top-color:#ff6fa5;border-bottom:0}
 #tip.on{opacity:1}
-@keyframes tb{to{margin-top:calc(var(--u)*-14)}}
+@keyframes tb{to{margin-bottom:calc(var(--u)*14)}}
 #bang{position:absolute;left:50.6%;top:50%;width:10%;aspect-ratio:1;transform:translate(-50%,-50%) scale(0);border-radius:50%;background:radial-gradient(circle,#fff 0,#fff6b0 25%,rgba(255,190,60,.7) 50%,rgba(255,150,40,0) 70%);opacity:0;pointer-events:none;will-change:transform,opacity}
 #bang.go{animation:bg1 .75s ease-out}
 @keyframes bg1{0%{opacity:1;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(6)}}
@@ -209,7 +209,7 @@ again.addEventListener('click',reset);
    parts.push(fromTop?{t:1,x:Math.random()*W,y:-10*k,vx:(Math.random()-.5)*60*k,vy:(40+Math.random()*120)*k,life:0,max:3+Math.random()*2.5,w:(5+Math.random()*6)*k,r:0,rot:Math.random()*7,vr:(Math.random()-.5)*10,c:CC[i%CC.length],ph:Math.random()*7}
    :{t:1,x:W*.506,y:H*.51,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120*k,life:0,max:2.5+Math.random()*2,w:(5+Math.random()*6)*k,r:0,rot:Math.random()*7,vr:(Math.random()-.5)*14,c:CC[i%CC.length],ph:Math.random()*7})}
  }
- function setTip(){const late=performance.now()-litAt>6000;tip.textContent=mic==='off'?'toque na vela! \u{1F382}':(mic==='on'&&late&&lit?'assopre ou toque na vela! \u{1F32C}\uFE0F':'assopre a vela! \u{1F32C}\uFE0F')}
+ function setTip(){const late=performance.now()-litAt>6000;tip.textContent=mic==='off'?'toque na vela! \u{1F382}':(mic==='on'&&late&&lit?'assopre ou\ntoque na vela! \u{1F32C}\uFE0F':'assopre a vela! \u{1F32C}\uFE0F')}
  function tapOK(){return mic==='off'||mic==='pending'||performance.now()-litAt>6000}
  async function startMic(){
   const AC=window.AudioContext||window.webkitAudioContext;
