@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cartão de aniversário</title>
+<title>Uma surpresa pra você</title>
 <style>
 :root{--bg1:#fff3dc;--bg2:#ffd9a8;--tx:#6b3a12;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--W:min(94vw,52vh);--u:calc(var(--W)/1000)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#3a2410;--bg2:#1f1209;--tx:#ffd9a8}}
@@ -38,9 +38,9 @@ body{background:radial-gradient(circle at 50% 40%,var(--bg1),var(--bg2));color:v
 background:#f08a24 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='22' cy='11' r='6'/%3E%3Ccircle cx='22' cy='33' r='6'/%3E%3Ccircle cx='11' cy='22' r='6'/%3E%3Ccircle cx='33' cy='22' r='6'/%3E%3C/g%3E%3Ccircle cx='22' cy='22' r='4.5' fill='%23f5c518'/%3E%3C/svg%3E");
 transition:transform 1.7s cubic-bezier(.5,0,.2,1),box-shadow 1.7s;box-shadow:0 0 0 rgba(0,0,0,0);display:flex;align-items:center;justify-content:center}
 #cover .in{width:84%;height:80%;background:#c9e3a6;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5a3a12;text-align:center;box-shadow:inset 0 0 0 3px rgba(255,255,255,.5)}
-#cover .n{font-size:calc(var(--u)*230);line-height:1;font-weight:bold;color:#c99a1a;text-shadow:0 2px 0 #fff3b0,0 0 14px rgba(255,220,100,.8)}
-#cover .t{font-size:calc(var(--u)*46);margin-top:calc(var(--u)*6);font-style:italic}
-#cover .s{font-size:calc(var(--u)*30);margin-top:calc(var(--u)*30);animation:bl 1.6s ease-in-out infinite}
+#cover .n{font-size:calc(var(--u)*330);line-height:1;font-weight:bold;color:#c99a1a;text-shadow:0 2px 0 #fff3b0,0 0 14px rgba(255,220,100,.8)}
+#cover .t{font-size:calc(var(--u)*66);margin-top:calc(var(--u)*6);font-style:italic}
+#cover .s{font-size:calc(var(--u)*38);margin-top:calc(var(--u)*50);animation:bl 1.6s ease-in-out infinite}
 @keyframes bl{50%{opacity:.35}}
 .open #cover{transform:rotateY(-172deg);box-shadow:-30px 0 50px rgba(0,0,0,.35)}
 
@@ -66,13 +66,14 @@ transition:transform 1.7s cubic-bezier(.5,0,.2,1),box-shadow 1.7s;box-shadow:0 0
 #scene2{position:absolute;inset:0;clip-path:inset(2.9% 4.6%);overflow:hidden;pointer-events:none}
 .cl2{visibility:hidden;z-index:6}
 #msg.on~.cl2{visibility:visible}
-#msg{position:absolute;left:12%;right:12%;top:24%;z-index:5;display:flex;justify-content:center;pointer-events:none;opacity:.01;transform:scale(.2) rotate(-8deg);will-change:transform,opacity;transition:opacity .3s}
+#msg{position:absolute;left:10%;right:10%;top:22%;z-index:5;display:flex;justify-content:center;pointer-events:none;opacity:.01;transform:scale(.2) rotate(-8deg);will-change:transform,opacity;transition:opacity .3s}
 #msg.on{opacity:1;animation:mp .9s cubic-bezier(.3,1.7,.5,1) forwards}
 @keyframes mp{from{transform:scale(.2) rotate(-8deg)}to{transform:scale(1) rotate(-2deg)}}
 #msg .bx{position:relative;width:100%;box-sizing:border-box;text-align:center;font-family:'Baloo 2','Fredoka','Comic Sans MS','Trebuchet MS',sans-serif;font-weight:800;line-height:.98;background:#fffbe6;border:calc(var(--u)*9) solid #ff6fa5;border-radius:calc(var(--u)*60);padding:calc(var(--u)*26) calc(var(--u)*20) calc(var(--u)*30);box-shadow:0 0 0 calc(var(--u)*9) #ffd23a,0 calc(var(--u)*14) calc(var(--u)*22) rgba(60,20,0,.35)}
 #msg .r1{font-size:calc(var(--u)*66)}
 #msg .r2{font-size:calc(var(--u)*120);margin:calc(var(--u)*-4) 0}
 #msg .r3{font-size:calc(var(--u)*92)}
+#msg .r4{font-size:calc(var(--u)*40);margin-top:calc(var(--u)*10);white-space:nowrap}
 #msg .c{display:inline-block;transform:scale(0);text-shadow:0 calc(var(--u)*5) 0 rgba(0,0,0,.18)}
 #msg .sp{display:inline-block;width:.28em}
 #msg.on .c{animation:cp .6s cubic-bezier(.3,1.9,.5,1) var(--cd) forwards,cb 1.1s ease-in-out calc(var(--cd) + .7s) infinite}
@@ -95,7 +96,7 @@ transition:transform 1.7s cubic-bezier(.5,0,.2,1),box-shadow 1.7s;box-shadow:0 0
 <div id="stage"><div id="card">
  <div id="scene"></div>
  <div id="frame"><img id="fi" alt=""></div>
- <div id="cover"><div class="in"><div class="n">1</div><div class="t">aninho!</div><div class="s">toque para abrir</div></div></div>
+ <div id="cover"><div class="in"><div class="n">🎁</div><div class="t">Tem uma surpresa<br>pra você!</div><div class="s">toque para abrir</div></div></div>
 </div></div>
 
 
@@ -156,8 +157,8 @@ again.addEventListener('click',reset);
  const msg=document.createElement('div');msg.id='msg';
  const cols=['#ff4f8b','#ff9a1f','#2bb7a5','#7a5cff','#ff5a3c','#3aa6ff','#6cc417'];
  let ci=0,di=0;
- function word(cls,t){return '<div class="'+cls+'">'+[...t].map(ch=>{if(ch===' ')return '<span class="sp"></span>';const c=cols[ci++%cols.length];return '<span class="c" style="color:'+c+';--cd:'+(.25+(di++)*.055).toFixed(3)+'s;--cr:'+(di%2?5:-5)+'deg">'+ch+'</span>'}).join('')+'</div>'}
- msg.innerHTML='<div class="bx"><span class="b" style="left:-4%;top:-14%">🎈</span><span class="b" style="right:-3%;top:-18%;animation-delay:.4s">🎉</span><span class="b" style="left:-2%;bottom:-12%;animation-delay:.8s">🎂</span><span class="b" style="right:-4%;bottom:-14%;animation-delay:.2s">🎈</span>'+word('r1','Aniversário de')+word('r2','1 ano')+word('r3','da Pietra!')+'</div>';
+ function word(cls,t,st,fc){st=st||.055;return '<div class="'+cls+'">'+[...t].map(ch=>{if(ch===' ')return '<span class="sp"></span>';const c=fc||cols[ci++%cols.length];return '<span class="c" style="color:'+c+';--cd:'+(.25+(di++)*st).toFixed(3)+'s;--cr:'+(di%2?5:-5)+'deg">'+ch+'</span>'}).join('')+'</div>'}
+ msg.innerHTML='<div class="bx"><span class="b" style="left:-4%;top:-14%">🎈</span><span class="b" style="right:-3%;top:-18%;animation-delay:.4s">🎉</span><span class="b" style="left:-2%;bottom:-12%;animation-delay:.8s">🎂</span><span class="b" style="right:-4%;bottom:-14%;animation-delay:.2s">🎈</span>'+word('r1','Aniversário de')+word('r2','1 ano')+word('r3','da Pietra!')+word('r4','Dia 23 de Janeiro, l\u00e1 em casa',.02,'#d6336c')+'</div>';
  const sc2=document.createElement('div');sc2.id='scene2';sc2.appendChild(msg);
  mk(LAY.find(l=>l.n==='arara'));const ar=sc.lastChild;ar.classList.add('cl2');sc2.appendChild(ar);
  document.getElementById('card').insertBefore(sc2,document.getElementById('frame'));
@@ -178,8 +179,8 @@ again.addEventListener('click',reset);
    parts.push(fromTop?{t:1,x:Math.random()*W,y:-10*k,vx:(Math.random()-.5)*60*k,vy:(40+Math.random()*120)*k,life:0,max:3+Math.random()*2.5,w:(5+Math.random()*6)*k,r:0,rot:Math.random()*7,vr:(Math.random()-.5)*10,c:CC[i%CC.length],ph:Math.random()*7}
    :{t:1,x:W*.506,y:H*.51,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120*k,life:0,max:2.5+Math.random()*2,w:(5+Math.random()*6)*k,r:0,rot:Math.random()*7,vr:(Math.random()-.5)*14,c:CC[i%CC.length],ph:Math.random()*7})}
  }
- function setTip(){const late=performance.now()-litAt>10000;tip.textContent=mic==='off'?'toque na vela! \u{1F382}':(mic==='on'&&late&&lit?'assopre ou toque na vela! \u{1F32C}\uFE0F':'assopre a vela! \u{1F32C}\uFE0F')}
- function tapOK(){return mic==='off'||mic==='pending'||performance.now()-litAt>10000}
+ function setTip(){const late=performance.now()-litAt>6000;tip.textContent=mic==='off'?'toque na vela! \u{1F382}':(mic==='on'&&late&&lit?'assopre ou toque na vela! \u{1F32C}\uFE0F':'assopre a vela! \u{1F32C}\uFE0F')}
+ function tapOK(){return mic==='off'||mic==='pending'||performance.now()-litAt>6000}
  async function startMic(){
   const AC=window.AudioContext||window.webkitAudioContext;
   if(mic!=='off'||done||!AC||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return;
@@ -209,18 +210,28 @@ again.addEventListener('click',reset);
    let best=0;
    for(let l=lmin;l<=lmax;l++){let c=0,el=0;for(let i=0;i<M;i++){const v=yb[i+l];c+=yb[i]*v;el+=v*v}const r=c/Math.sqrt(e0*el+1e-20);if(r>best)best=r}
    tonal=best}
-  if(calib<.6){calib+=dt;floor=floor?floor*.9+rms*.1:rms;return}
-  const thr=Math.max(.012,floor*2.5),ok=(rms>thr&&(low>.93||((low>.2||flat>.08)&&tonal<.6)))||(rms>.12&&tonal<.75);
+  if(calib<.4){calib+=dt;floor=floor?floor*.9+rms*.1:rms;return}
+  const thr=Math.max(.008,floor*2),ok=(rms>thr&&(low>.93||((low>.2||flat>.08)&&tonal<.6)))||(rms>.12&&tonal<.75);
   if(rms<thr*.8)floor=floor*.98+rms*.02;
   window.__dbg={rms,thr,flat,low,tonal,ok};if(dbgEl)dbgEl.textContent='mic '+actx.state+' rms '+rms.toFixed(3)+' lim '+thr.toFixed(3)+' flat '+flat.toFixed(2)+' grave '+low.toFixed(2)+' tonal '+tonal.toFixed(2)+(ok?' SOPRO':'')+' acc '+blowAcc.toFixed(2);
-  blowAcc=ok?blowAcc+dt:Math.max(0,blowAcc-dt*1.2);
-  const bl=Math.min(1,blowAcc/.55);fw.style.setProperty('--bl',bl.toFixed(2));
-  if(bl>.15)sparks(1,.5,false);
-  if(blowAcc>=.55)boom();
+  blowAcc=ok?blowAcc+dt:Math.max(0,blowAcc-dt*.4);
+  const bl=Math.min(1,blowAcc/.28);fw.style.setProperty('--bl',bl.toFixed(2));
+  if(bl>.1)sparks(1,.5,false);
+  if(blowAcc>=.28)boom();
  }
  function light(){if(lit||done)return;lit=true;litAt=performance.now();fw.classList.add('lit');tip.classList.add('on');setTip()}
+ let sfx=null;
+ function initSfx(){try{if(!sfx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)sfx=new AC()}if(sfx&&sfx.state==='suspended')sfx.resume()}catch(e){}}
+ function tone(f,t,d,type,g,f2){const o=sfx.createOscillator(),v=sfx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(sfx.destination);o.start(t);o.stop(t+d+.02)}
+ function noise(t,d,g,hp){const n=Math.floor(sfx.sampleRate*d),b=sfx.createBuffer(1,n,sfx.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const o=sfx.createBufferSource();o.buffer=b;const f=sfx.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const v=sfx.createGain();v.gain.value=g;o.connect(f);f.connect(v);v.connect(sfx.destination);o.start(t)}
+ function popSound(){try{if(!sfx)return;if(sfx.state==='suspended')sfx.resume();const t=sfx.currentTime+.01;noise(t,.12,.5,1200);tone(520,t,.12,'sine',.3,160);[0,1,2].forEach(i=>tone(1500+Math.random()*1800,t+.05+i*.05,.18,'triangle',.07))}catch(e){}}
+ function boomSound(){try{if(!sfx)return;if(sfx.state==='suspended')sfx.resume();const t=sfx.currentTime+.02;
+  tone(170,t,.35,'sine',.9,38);noise(t,.2,.6,500);noise(t+.02,.5,.18,3500);
+  [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone(f,t+.18+i*.09,.38,'triangle',.18));
+  tone(1046.5,t+.65,.9,'sine',.12);
+  for(let i=0;i<9;i++)tone(2000+Math.random()*2800,t+.1+Math.random()*.9,.22,'sine',.05+Math.random()*.04)}catch(e){}}
  function boom(){
-  done=true;lit=false;stopMic();fw.style.removeProperty('--bl');fw.classList.remove('lit');tip.classList.remove('on');
+  boomSound();done=true;lit=false;stopMic();fw.style.removeProperty('--bl');fw.classList.remove('lit');tip.classList.remove('on');
   bang.classList.remove('go');void bang.offsetWidth;bang.classList.add('go');
   sparks(110,1.4,true);confetti(50,false);setTimeout(()=>sparks(60,1.2,true),90);confUntil=performance.now()+4500;
   msg.classList.add('on');
@@ -243,14 +254,14 @@ again.addEventListener('click',reset);
   requestAnimationFrame(loop)
  }
  requestAnimationFrame(loop);
- cover.addEventListener('click',()=>{startMic();openedAt=performance.now();clearTimeout(timer);timer=setTimeout(()=>{if(isOpen)light()},1900)});
+ cover.addEventListener('click',()=>{initSfx();startMic();openedAt=performance.now();clearTimeout(timer);timer=setTimeout(()=>{if(isOpen)light()},1900)});
  again.addEventListener('click',unlight);
  document.addEventListener('pointerdown',()=>{if(actx&&actx.state==='suspended')actx.resume()},true);
  document.addEventListener('click',e=>{
   if(!isOpen||performance.now()-openedAt<1900||e.target.closest('#again'))return;
   if(lit){if(!tapOK())return;const r=hit.getBoundingClientRect(),pd=14;
    if(e.clientX>=r.left-pd&&e.clientX<=r.right+pd&&e.clientY>=r.top-pd&&e.clientY<=r.bottom+pd)boom()}
-  else if(done){sparks(40,1.2,true);confetti(25,false);confUntil=performance.now()+1500}
+  else if(done){popSound();sparks(40,1.2,true);confetti(25,false);confUntil=performance.now()+1500}
  });
 })();
 </script></body></html>
