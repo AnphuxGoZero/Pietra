@@ -41,8 +41,10 @@ transition:transform 1.7s cubic-bezier(.5,0,.2,1),box-shadow 1.7s;box-shadow:0 0
 #cover .n{font-size:calc(var(--u)*270);line-height:1;font-weight:bold;color:#c99a1a;text-shadow:0 2px 0 #fff3b0,0 0 14px rgba(255,220,100,.8)}
 #cover .t{font-size:calc(var(--u)*66);margin-top:calc(var(--u)*6);font-style:italic}
 #cover .m{font-size:calc(var(--u)*34);margin-top:calc(var(--u)*40);opacity:.85}
-#cover .s{font-size:calc(var(--u)*38);margin-top:calc(var(--u)*44);animation:bl 1.6s ease-in-out infinite}
-@keyframes bl{50%{opacity:.35}}
+/* presente se mexendo: convida a tocar */
+#cover .n{animation:pres 1.8s ease-in-out infinite;transform-origin:50% 85%}
+@keyframes pres{0%,50%,100%{transform:none}8%{transform:scale(1.12,.9)}16%{transform:translateY(calc(var(--u)*-34)) rotate(-11deg)}23%{transform:translateY(calc(var(--u)*-40)) rotate(10deg)}30%{transform:translateY(calc(var(--u)*-18)) rotate(-8deg)}37%{transform:rotate(6deg)}43%{transform:scale(1.07,.94)}}
+.open #cover .n{animation:none}
 .open #cover{transform:rotateY(-172deg);box-shadow:-30px 0 50px rgba(0,0,0,.35)}
 
 #cl .p{pointer-events:none}
@@ -117,7 +119,7 @@ transition:transform 1.7s cubic-bezier(.5,0,.2,1),box-shadow 1.7s;box-shadow:0 0
 <div id="stage"><div id="card">
  <div id="scene"></div>
  <div id="frame"><img id="fi" alt=""></div>
- <div id="cover"><div class="in"><div class="n">🎁</div><div class="t">Um convite especial<br>pra <span id="quem">você</span>!</div><div class="m">Ligue o som 🔊 e permita o microfone 🎤</div><div class="s">toque para abrir</div></div></div>
+ <div id="cover"><div class="in"><div class="n">🎁</div><div class="t">Um convite especial<br>pra <span id="quem">você</span>!</div><div class="m">Permita o microfone 🎤</div></div></div>
 </div></div>
 
 
@@ -149,16 +151,17 @@ addEventListener('mousemove',e=>pt(e.clientX,e.clientY));
 addEventListener('touchmove',e=>pt(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
 let b0=null,g0=null;
 function ori(e){if(e.gamma==null||e.beta==null)return;if(b0===null){b0=e.beta;g0=e.gamma}let dg=e.gamma-g0,db=e.beta-b0;tx=cl(dg/14);ty=cl(db/14);last=performance.now()}
+function pedirSensor(){
+ try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)return DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')addEventListener('deviceorientation',ori)}).catch(()=>{});addEventListener('deviceorientation',ori)}catch(e){}
+}
 function open(){
  if(isOpen)return;isOpen=true;
- try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')addEventListener('deviceorientation',ori)}).catch(()=>{})}else addEventListener('deviceorientation',ori)}catch(e){}
  card.classList.add('open');document.getElementById('stage').classList.add('open');document.body.classList.add('o');
 }
 function reset(){
  isOpen=false;document.getElementById('stage').classList.remove('open');document.body.classList.remove('o');
  document.querySelectorAll('.p,.p img,.gs').forEach(p=>{p.style.animation='none';void p.offsetWidth;p.style.animation=''});
 }
-cover.addEventListener('click',open);
 again.addEventListener('click',reset);
 (function loop(t){
  let gx=tx,gy=ty;
@@ -413,7 +416,17 @@ again.addEventListener('click',reset);
   requestAnimationFrame(loop)
  }
  requestAnimationFrame(loop);
- cover.addEventListener('click',()=>{initSfx();startMic();openedAt=performance.now();clearTimeout(timer);timer=setTimeout(()=>{if(isOpen)light()},1900)});
+ /* o cartão só abre depois que a pessoa responder ao pedido do microfone (permitir ou não) */
+ let espera=null;
+ function entrar(){if(!espera)return;espera=null;open();openedAt=performance.now();clearTimeout(timer);timer=setTimeout(()=>{if(isOpen)light()},1900)}
+ cover.addEventListener('click',()=>{
+  if(isOpen)return;
+  /* se o aviso foi fechado sem resposta, um novo toque depois de alguns segundos abre assim mesmo */
+  if(espera){if(performance.now()-espera.t>6000)entrar();return}
+  const vez=espera={t:performance.now()};
+  initSfx();
+  Promise.allSettled([pedirSensor(),startMic()]).then(()=>{if(espera===vez)entrar()});
+ });
  again.addEventListener('click',unlight);
  document.addEventListener('pointerdown',()=>{if(actx&&actx.state==='suspended')actx.resume()},true);
  document.addEventListener('click',e=>{
