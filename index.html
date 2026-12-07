@@ -108,6 +108,9 @@ transition:transform 1.7s cubic-bezier(.5,0,.2,1),box-shadow 1.7s;box-shadow:0 0
 @keyframes secb{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.05) rotate(2deg)}}
 @keyframes secout{from{opacity:1;transform:scale(1) rotate(-2deg)}to{opacity:0;transform:scale(.3) rotate(-6deg)}}
 .low .bln{box-shadow:none}
+/* quadro em branco e depois levado pelo vento */
+#msg.vazio .c,#msg.vazio .b{visibility:hidden}
+#msg .bx{translate:calc(var(--q,0)*var(--u)*260) calc(var(--q,0)*var(--u)*-900);rotate:calc(var(--q,0)*35deg);scale:calc(1 - var(--q,0)*.5);opacity:calc(1 - var(--q,0)*var(--q,0))}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap" rel="stylesheet">
 </head><body>
 <div id="stage"><div id="card">
@@ -176,8 +179,8 @@ again.addEventListener('click',reset);
  let ci=0,di=0;
  function word(cls,t,st,fc){st=st||.055;return '<div class="'+cls+'">'+[...t].map(ch=>{if(ch===' ')return '<span class="sp"></span>';const c=fc||cols[ci++%cols.length];return '<span class="c" style="color:'+c+';--cd:'+(.25+(di++)*st).toFixed(3)+'s;--cr:'+(di%2?5:-5)+'deg">'+ch+'</span>'}).join('')+'</div>'}
  msg.innerHTML='<div class="bx"><span class="b" style="left:-4%;top:-14%">🎈</span><span class="b" style="right:-3%;top:-18%;animation-delay:.4s">🎉</span><span class="b" style="left:-2%;bottom:-12%;animation-delay:.8s">🎂</span><span class="b" style="right:-4%;bottom:-14%;animation-delay:.2s">🎈</span>'+word('r1','Aniversário de')+word('r2','1 ano')+word('r3','da Pietra!')+word('r4','Dia 23 de Janeiro, l\u00e1 em casa',.02,'#d6336c')+'</div>';
- msg.querySelectorAll('.c').forEach(c=>{const a=Math.random()*6.283,r=220+Math.random()*320;c.style.setProperty('--wx',(Math.cos(a)*r).toFixed(0));c.style.setProperty('--wy',(Math.sin(a)*r*.7-140).toFixed(0));c.style.setProperty('--wr',((Math.random()-.5)*540).toFixed(0))});
- msg.querySelectorAll('.b').forEach(b=>{const R=b.style.right!=='',B=b.style.bottom!=='';b.style.setProperty('--wx',((R?1:-1)*(380+Math.random()*200)).toFixed(0));b.style.setProperty('--wy',((B?1:-1)*(300+Math.random()*200)).toFixed(0));b.style.setProperty('--wr',((R?1:-1)*(90+Math.random()*120)).toFixed(0))});
+ msg.querySelectorAll('.c').forEach(c=>{const a=Math.random()*6.283,r=1700+Math.random()*400;c.style.setProperty('--wx',(Math.cos(a)*r).toFixed(0));c.style.setProperty('--wy',(Math.sin(a)*r).toFixed(0));c.style.setProperty('--wr',((Math.random()-.5)*720).toFixed(0))});
+ msg.querySelectorAll('.b').forEach(b=>{const R=b.style.right!=='',B=b.style.bottom!=='';b.style.setProperty('--wx',((R?1:-1)*(1100+Math.random()*300)).toFixed(0));b.style.setProperty('--wy',((B?1:-1)*(900+Math.random()*300)).toFixed(0));b.style.setProperty('--wr',((R?1:-1)*(180+Math.random()*180)).toFixed(0))});
  const sc2=document.createElement('div');sc2.id='scene2';sc2.appendChild(msg);
  const blA=document.createElement('div'),blB=document.createElement('div'),sec=document.createElement('div');blA.id='blA';blA.className='bls';blB.id='blB';blB.className='bls';sec.id='sec';sec.innerHTML='Te amamos,<br>Pietra! \u{1F49B}';sc2.appendChild(blA);sc2.appendChild(blB);sc2.appendChild(sec);
  mk(LAY.find(l=>l.n==='arara'));const ar=sc.lastChild;ar.classList.add('cl2');sc2.appendChild(ar);
@@ -234,7 +237,7 @@ again.addEventListener('click',reset);
   const thr=Math.max(.0035,floor*1.6),ok=(rms>thr&&(low>.9||((low>.15||flat>.06)&&tonal<.65)))||(rms>.08&&tonal<.8);
   if(rms<thr*.8)floor=floor*.98+rms*.02;
   window.__dbg={rms,thr,flat,low,tonal,ok};if(dbgEl)dbgEl.textContent='mic '+actx.state+' rms '+rms.toFixed(3)+' lim '+thr.toFixed(3)+' flat '+flat.toFixed(2)+' grave '+low.toFixed(2)+' tonal '+tonal.toFixed(2)+(ok?' SOPRO':'')+' acc '+blowAcc.toFixed(2);
-  if(dbgEl&&postOn)dbgEl.textContent+=' | pos '+postTotal.toFixed(1)+'s etapa '+postStage;
+  if(dbgEl&&postOn)dbgEl.textContent+=' | etapa '+postStage;
   if(postOn){postDetect(dt,ok,rms,thr);return}
   blowAcc=ok?blowAcc+dt*(rms>thr*4?1.6:1):Math.max(0,blowAcc-dt*.25);
   const bl=Math.min(1,blowAcc/.2);fw.style.setProperty('--bl',bl.toFixed(2));
@@ -259,13 +262,17 @@ again.addEventListener('click',reset);
   msg.classList.add('on');
  }
  /* ---- depois da explosão: se continuar assoprando ----
-   segundos de sopro acumulados para liberar cada etapa (ajuste aqui): */
- const S3=3,S4=7,S5=12;
+   cada sopro novo (soprou, parou um instante, soprou de novo) libera a próxima surpresa:
+   1) letras voam e o quadro fica branco  2) o quadro também voa
+   3) balões + bichinhos                  4) fogos + "Te amamos" */
+ /* pausa mínima (segundos) para contar como um sopro novo: */
+ const PAUSA=.45;
+ let qd=0,qPrev=-1,quieto=PAUSA,fimFesta=0,solta=0;
  let postOn=false,postStage=0,postTotal=0,postInt=0,postBlow=false,postAcc=0,wnd=0,wndPrev=-1,wndHold=0,rAmp=0,rHold=0,cAcc=0,balAcc=0,deaf=0,lastBlowAt=0,fwIv=0,secT=0,ANI=null,animDirty=false;
  function postStart(){
   const now=performance.now();postOn=(mic==='on'&&!!an);
   if(!postOn){stopMic();return}
-  postStage=0;postTotal=0;postInt=0;postBlow=false;postAcc=0;wnd=0;wndPrev=-1;wndHold=0;rAmp=0;rHold=0;cAcc=0;balAcc=0;lastBlowAt=now;deaf=now+2300;
+  postStage=0;postTotal=0;postInt=0;postBlow=false;postAcc=0;qd=0;qPrev=-1;quieto=PAUSA;fimFesta=0;solta=0;wnd=0;wndPrev=-1;wndHold=0;rAmp=0;rHold=0;cAcc=0;balAcc=0;lastBlowAt=now;deaf=now+2300;
  }
  function postDetect(dt,ok,rms,thr){
   postAcc=ok?Math.min(.3,postAcc+dt):Math.max(0,postAcc-dt*2);
@@ -288,7 +295,6 @@ again.addEventListener('click',reset);
   b.className='bln';b.style.cssText='--x:'+(4+Math.random()*88).toFixed(1)+'%;--s:'+sz.toFixed(0)+';--c:'+cols[(Math.random()*cols.length)|0]+';--d:'+d.toFixed(1)+'s;--sw:'+(1.4+Math.random()*1.2).toFixed(1)+'s';
   (Math.random()<.5?blA:blB).appendChild(b);setTimeout(()=>b.remove(),d*1000+250);
  }
- function chime(f){try{if(!sfx)return;if(sfx.state==='suspended')sfx.resume();const t=sfx.currentTime+.01;tone(f,t,.22,'triangle',.16);tone(f*1.5,t+.09,.3,'triangle',.13);deaf=Math.max(deaf,performance.now()+650)}catch(e){}}
  function fwSound(){try{if(!sfx)return;const t=sfx.currentTime+.01;tone(900+Math.random()*400,t,.5,'sine',.06,200);noise(t+.35,.18,.22,900);for(let i=0;i<4;i++)tone(2200+Math.random()*2200,t+.38+i*.04,.16,'sine',.04)}catch(e){}}
  function fanfare(){try{if(!sfx)return;if(sfx.state==='suspended')sfx.resume();const t=sfx.currentTime+.02;[523.25,659.25,783.99,1046.5,1318.5,1568].forEach((f,i)=>tone(f,t+i*.1,.4,'triangle',.17));tone(1046.5,t+.7,1,'sine',.12)}catch(e){}}
  function secret(){
@@ -305,32 +311,63 @@ again.addEventListener('click',reset);
   animDirty=true;const u=W/1000,sx=t/1000;
   ANI.forEach(a=>{const rot=Math.sin(sx*a.f+a.ph)*a.ra*r,up=a.hf?Math.abs(Math.sin(sx*a.hf+a.ph))*a.ha*u*r:0;a.im.forEach(i=>{i.style.rotate=rot.toFixed(2)+'deg';i.style.translate='0 '+(-up).toFixed(1)+'px'})})
  }
+ /* ---- sons de cada sopro ---- */
+ function vento(t,d,de,ate,g){const n=Math.floor(sfx.sampleRate*d),b=sfx.createBuffer(1,n,sfx.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);const o=sfx.createBufferSource();o.buffer=b;const f=sfx.createBiquadFilter();f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(de,t);f.frequency.exponentialRampToValueAtTime(ate,t+d);const v=sfx.createGain();v.gain.value=g;o.connect(f);f.connect(v);v.connect(sfx.destination);o.start(t)}
+ const SONS={
+  letras(t){vento(t,1,300,2600,.9);[1047,1319,1568,2093,1760,2349].forEach((f,i)=>tone(f,t+.1+i*.11,.25,'sine',.12))},
+  quadro(t){tone(160,t,.3,'triangle',.4,520);tone(480,t+.18,.25,'triangle',.25,240);vento(t+.25,.8,500,4000,.8);tone(350,t+.35,.75,'sine',.2,2200)},
+  bichos(t){for(let i=0;i<6;i++)tone(300+i*90,t+i*.07,.1,'sine',.25,700+i*160);
+   [.5,.64,.78].forEach(d=>tone(2100,t+d,.1,'sine',.18,3400));
+   [.95,1.2].forEach(d=>{tone(520,t+d,.14,'sawtooth',.2,230);noise(t+d,.07,.15,900)})},
+  parabens(t){/* melodia de "Parabéns pra você" */
+   const G=392,A=440,B=493.88,C=523.25,D=587.33,E=659.25,F=698.46,H=783.99;let q=t;
+   [[G,.75],[G,.25],[A,1],[G,1],[C,1],[B,2],[G,.75],[G,.25],[A,1],[G,1],[D,1],[C,2],[G,.75],[G,.25],[H,1],[E,1],[C,1],[B,1],[A,2],[F,.75],[F,.25],[E,1],[C,1],[D,1],[C,2]].forEach(n=>{const d=n[1]*.34;tone(n[0],q,d*1.15,'triangle',.2);tone(n[0]*2,q,d*.8,'sine',.04);q+=d})},
+  extra(t){tone(600,t,.18,'sine',.25,1500);tone(1500,t+.18,.2,'sine',.2,700)}
+ };
+ function som(nome,atraso){try{if(!sfx)return;if(sfx.state==='suspended')sfx.resume();SONS[nome](sfx.currentTime+(atraso||.01))}catch(e){}}
+ function novoSopro(now){
+  /* solta: o movimento termina mesmo se o sopro for curto.
+     deaf: o microfone ignora o próprio som do convite. */
+  if(postStage<4){postStage++;solta=now+1400;deaf=Math.max(deaf,now+1400);
+   if(postStage===1)som('letras');
+   if(postStage===2)som('quadro');
+   if(postStage===3){som('bichos');for(let i=0;i<5;i++)spawnBalloon();rHold=now+3500}
+   if(postStage===4){festa(now)}
+  }else if(now>fimFesta){solta=now+1400;deaf=Math.max(deaf,now+1400);festa(now)} /* depois da última, repete a festa */
+  else som('extra');
+ }
+ function festa(now){fimFesta=now+11000;secret();som('parabens',1.1)}
  function postTick(dt,t){
   const now=performance.now();
   if(now-lastBlowAt>90000){postOn=false;stopMic();return}
-  const bl=postBlow&&postInt>.05;
+  const real=postBlow&&postInt>.05;
+  /* sopro novo? (o tempo surdo, enquanto toca um som, não conta como pausa) */
+  if(real){if(quieto>=PAUSA)novoSopro(now);quieto=0}else if(now>=deaf&&!postBlow)quieto+=dt;
+  const bl=real||now<solta,forca=now<solta?Math.max(postInt,.7):postInt;
   if(bl){
    /* etapa 1: rajada de confete */
-   cAcc+=dt*postInt*(LOW?16:32);
+   cAcc+=dt*forca*(LOW?16:32);
    while(cAcc>=1){cAcc--;if(parts.length>(LOW?150:360))break;const r=Math.random();if(r<.4)gust(1);else if(r<.7)confetti(1,false);else confetti(1,true)}
-   /* etapa 2: letras e emojis saem voando; ficam um instante e depois voltam */
-   wnd=Math.min(1,wnd+dt*postInt*3.2);wndHold=now+1300;rHold=now+1500;
-  }else if(now>wndHold)wnd=Math.max(0,wnd-dt*.55);
+   /* etapa 2: letras saem do convite, o quadro fica em branco e, insistindo, some */
+   wnd=Math.min(1,wnd+dt*forca*2.4);wndHold=now+1300;rHold=Math.max(rHold,now+1500);
+   if(postStage>=2&&wnd>=1)qd=Math.min(1,qd+dt*1.4);
+  }else if(now>wndHold){/* parou: primeiro volta o quadro, depois as letras */
+   if(qd>0)qd=Math.max(0,qd-dt*1.2);wnd=Math.max(0,wnd-dt*.7)
+  }
   if(wnd!==wndPrev){msg.style.setProperty('--bw',wnd.toFixed(3));wndPrev=wnd}
-  if(postStage<3&&postTotal>=S3){postStage=3;chime(784)}
-  if(postStage<4&&postTotal>=S4){postStage=4;chime(988)}
-  if(postStage<5&&postTotal>=S5){postStage=5;secret()}
-  /* etapa 3: balões subindo */
-  if(postStage>=3&&bl){balAcc+=dt*postInt*2.6;while(balAcc>=1){balAcc--;spawnBalloon()}}
-  /* etapa 4: bichinhos reagem */
-  const tg=(postStage>=4&&now<rHold)?1:0;rAmp+=(tg-rAmp)*Math.min(1,dt*(tg?10:3));
-  animTick(t,postStage>=4?rAmp:0);
+  if(qd!==qPrev){msg.style.setProperty('--q',qd.toFixed(3));msg.classList.toggle('vazio',qd>0);qPrev=qd}
+  /* etapa 3: balões subindo, junto com os bichinhos */
+  if(postStage>=3&&bl){balAcc+=dt*forca*4;while(balAcc>=1){balAcc--;spawnBalloon()}}
+  /* etapa 3: bichinhos reagem */
+  const tg=(postStage>=3&&now<rHold)?1:0;rAmp+=(tg-rAmp)*Math.min(1,dt*(tg?10:3));
+  animTick(t,postStage>=3?rAmp:0);
  }
  function endPost(){
   const was=postOn;postOn=false;postStage=0;postTotal=0;postInt=0;postBlow=false;postAcc=0;wnd=0;wndPrev=-1;rAmp=0;
-  msg.style.removeProperty('--bw');clearInterval(fwIv);clearTimeout(secT);sec.className='';blA.innerHTML='';blB.innerHTML='';
+  msg.style.removeProperty('--bw');msg.style.removeProperty('--q');msg.classList.remove('vazio');qd=0;qPrev=-1;quieto=PAUSA;fimFesta=0;solta=0;clearInterval(fwIv);clearTimeout(secT);sec.className='';blA.innerHTML='';blB.innerHTML='';
   if(ANI)animTick(0,0);
   if(was)stopMic();
+  if(was&&sfx){try{sfx.close()}catch(e){}sfx=null}
  }
  function unlight(){endPost();clearTimeout(timer);lit=false;done=false;fw.classList.remove('lit');tip.classList.remove('on');msg.classList.remove('on');bang.classList.remove('go');parts=[];confUntil=0}
  function loop(t){
