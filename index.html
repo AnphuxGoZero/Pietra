@@ -212,8 +212,8 @@ again.addEventListener('click',reset);
    parts.push(fromTop?{t:1,x:Math.random()*W,y:-10*k,vx:(Math.random()-.5)*60*k,vy:(40+Math.random()*120)*k,life:0,max:3+Math.random()*2.5,w:(5+Math.random()*6)*k,r:0,rot:Math.random()*7,vr:(Math.random()-.5)*10,c:CC[i%CC.length],ph:Math.random()*7}
    :{t:1,x:W*.506,y:H*.51,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120*k,life:0,max:2.5+Math.random()*2,w:(5+Math.random()*6)*k,r:0,rot:Math.random()*7,vr:(Math.random()-.5)*14,c:CC[i%CC.length],ph:Math.random()*7})}
  }
- function setTip(){const late=performance.now()-litAt>6000;tip.textContent=mic==='off'?'toque na vela! \u{1F382}':(mic==='on'&&late&&lit?'assopre ou\ntoque na vela! \u{1F32C}\uFE0F':'assopre a vela! \u{1F32C}\uFE0F')}
- function tapOK(){return mic==='off'||mic==='pending'||performance.now()-litAt>6000}
+ function setTip(){const late=performance.now()-litAt>8000;tip.textContent=mic==='off'?'toque na vela! \u{1F382}':(mic==='on'&&late&&lit?'assopre ou\ntoque na vela! \u{1F32C}\uFE0F':'assopre a vela! \u{1F32C}\uFE0F')}
+ function tapOK(){return mic==='off'||mic==='pending'||performance.now()-litAt>8000}
  async function startMic(){
   const AC=window.AudioContext||window.webkitAudioContext;
   if(mic!=='off'||(done&&!postOn)||!AC||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return;
@@ -230,6 +230,10 @@ again.addEventListener('click',reset);
  }
  if(/[?&]debug\b/.test(location.search)){dbgEl=document.createElement('div');dbgEl.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;font:12px monospace;background:#000c;color:#0f0;padding:6px;pointer-events:none';dbgEl.textContent='debug: aguardando microfone...';document.body.appendChild(dbgEl)}
  function stopMic(){if(dbgEl&&!done)dbgEl.textContent='mic desligado/negado';try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{actx&&actx.close()}catch(e){}stream=an=actx=null;mic='off';setTip()}
+ /* sensibilidade do sopro: Android capta muito mais ruído, então exige sopro mais forte e mais longo.
+    Se ficar difícil demais, diminua MIN; se ainda disparar sozinho, aumente. */
+ const ANDROID=/Android/i.test(navigator.userAgent);
+ const SENS=ANDROID?{MIN:.025,RUIDO:3,FORTE:.11,TEMPO:.35,ESQUECE:1}:{MIN:.0035,RUIDO:1.6,FORTE:.08,TEMPO:.2,ESQUECE:.25};
  function detect(dt){if(performance.now()<deaf){postBlow=false;postAcc=0;return}
   an.getFloatTimeDomainData(tbuf);let sq=0;for(let i=0;i<tbuf.length;i++)sq+=tbuf[i]*tbuf[i];const rms=Math.sqrt(sq/tbuf.length);
   an.getFloatFrequencyData(fbuf);
@@ -245,15 +249,15 @@ again.addEventListener('click',reset);
    for(let l=lmin;l<=lmax;l++){let c=0,el=0;for(let i=0;i<M;i++){const v=yb[i+l];c+=yb[i]*v;el+=v*v}const r=c/Math.sqrt(e0*el+1e-20);if(r>best)best=r}
    tonal=best}
   if(calib<.4){calib+=dt;floor=floor?floor*.9+rms*.1:rms;return}
-  const thr=Math.max(.0035,floor*1.6),ok=(rms>thr&&(low>.9||((low>.15||flat>.06)&&tonal<.65)))||(rms>.08&&tonal<.8);
+  const thr=Math.max(SENS.MIN,floor*SENS.RUIDO),ok=(rms>thr&&(low>.9||((low>.15||flat>.06)&&tonal<.65)))||(rms>SENS.FORTE&&tonal<.8);
   if(rms<thr*.8)floor=floor*.98+rms*.02;
   window.__dbg={rms,thr,flat,low,tonal,ok};if(dbgEl)dbgEl.textContent='mic '+actx.state+' rms '+rms.toFixed(3)+' lim '+thr.toFixed(3)+' flat '+flat.toFixed(2)+' grave '+low.toFixed(2)+' tonal '+tonal.toFixed(2)+(ok?' SOPRO':'')+' acc '+blowAcc.toFixed(2);
   if(dbgEl&&postOn)dbgEl.textContent+=' | etapa '+postStage;
   if(postOn){postDetect(dt,ok,rms,thr);return}
-  blowAcc=ok?blowAcc+dt*(rms>thr*4?1.6:1):Math.max(0,blowAcc-dt*.25);
-  const bl=Math.min(1,blowAcc/.2);fw.style.setProperty('--bl',bl.toFixed(2));
+  blowAcc=ok?blowAcc+dt*(rms>thr*4?1.6:1):Math.max(0,blowAcc-dt*SENS.ESQUECE);
+  const bl=Math.min(1,blowAcc/SENS.TEMPO);fw.style.setProperty('--bl',bl.toFixed(2));
   if(bl>.1)sparks(1,.5,false);
-  if(blowAcc>=.2)boom();
+  if(blowAcc>=SENS.TEMPO)boom();
  }
  /* ---- saiu do convite: desliga o microfone e o som; voltou: religa ---- */
  let retomar=false;
