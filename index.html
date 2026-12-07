@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Uma surpresa pra você</title>
+<title>Um convite especial pra você</title>
 <style>
 :root{--bg1:#fff3dc;--bg2:#ffd9a8;--tx:#6b3a12;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--W:min(94vw,52vh);--u:calc(var(--W)/1000)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#3a2410;--bg2:#1f1209;--tx:#ffd9a8}}
@@ -96,7 +96,7 @@ transition:transform 1.7s cubic-bezier(.5,0,.2,1),box-shadow 1.7s;box-shadow:0 0
 <div id="stage"><div id="card">
  <div id="scene"></div>
  <div id="frame"><img id="fi" alt=""></div>
- <div id="cover"><div class="in"><div class="n">🎁</div><div class="t">Tem uma surpresa<br>pra você!</div><div class="s">toque para abrir</div></div></div>
+ <div id="cover"><div class="in"><div class="n">🎁</div><div class="t">Um convite especial<br>pra você!</div><div class="s">toque para abrir</div></div></div>
 </div></div>
 
 
@@ -211,13 +211,13 @@ again.addEventListener('click',reset);
    for(let l=lmin;l<=lmax;l++){let c=0,el=0;for(let i=0;i<M;i++){const v=yb[i+l];c+=yb[i]*v;el+=v*v}const r=c/Math.sqrt(e0*el+1e-20);if(r>best)best=r}
    tonal=best}
   if(calib<.4){calib+=dt;floor=floor?floor*.9+rms*.1:rms;return}
-  const thr=Math.max(.008,floor*2),ok=(rms>thr&&(low>.93||((low>.2||flat>.08)&&tonal<.6)))||(rms>.12&&tonal<.75);
+  const thr=Math.max(.0035,floor*1.6),ok=(rms>thr&&(low>.9||((low>.15||flat>.06)&&tonal<.65)))||(rms>.08&&tonal<.8);
   if(rms<thr*.8)floor=floor*.98+rms*.02;
   window.__dbg={rms,thr,flat,low,tonal,ok};if(dbgEl)dbgEl.textContent='mic '+actx.state+' rms '+rms.toFixed(3)+' lim '+thr.toFixed(3)+' flat '+flat.toFixed(2)+' grave '+low.toFixed(2)+' tonal '+tonal.toFixed(2)+(ok?' SOPRO':'')+' acc '+blowAcc.toFixed(2);
-  blowAcc=ok?blowAcc+dt:Math.max(0,blowAcc-dt*.4);
-  const bl=Math.min(1,blowAcc/.28);fw.style.setProperty('--bl',bl.toFixed(2));
+  blowAcc=ok?blowAcc+dt*(rms>thr*4?1.6:1):Math.max(0,blowAcc-dt*.25);
+  const bl=Math.min(1,blowAcc/.2);fw.style.setProperty('--bl',bl.toFixed(2));
   if(bl>.1)sparks(1,.5,false);
-  if(blowAcc>=.28)boom();
+  if(blowAcc>=.2)boom();
  }
  function light(){if(lit||done)return;lit=true;litAt=performance.now();fw.classList.add('lit');tip.classList.add('on');setTip()}
  let sfx=null;
