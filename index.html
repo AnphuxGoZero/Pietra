@@ -263,8 +263,8 @@ again.addEventListener('click',reset);
  }
  /* ---- depois da explosão: se continuar assoprando ----
    cada sopro novo (soprou, parou um instante, soprou de novo) libera a próxima surpresa:
-   1) letras voam e o quadro fica branco  2) o quadro também voa
-   3) balões + bichinhos                  4) fogos + "Te amamos" */
+   1) letras voam, quadro branco, bichinhos + "Parabéns"  2) o quadro também voa
+   3) balões                                              4) fogos + "Te amamos" */
  /* pausa mínima (segundos) para contar como um sopro novo: */
  const PAUSA=.45;
  let qd=0,qPrev=-1,quieto=PAUSA,fimFesta=0,solta=0;
@@ -329,14 +329,14 @@ again.addEventListener('click',reset);
   /* solta: o movimento termina mesmo se o sopro for curto.
      deaf: o microfone ignora o próprio som do convite. */
   if(postStage<4){postStage++;solta=now+1400;deaf=Math.max(deaf,now+1400);
-   if(postStage===1)som('letras');
+   if(postStage===1){som('letras');som('parabens',1);rHold=now+10000} /* bichinhos balançam a música toda */
    if(postStage===2)som('quadro');
-   if(postStage===3){som('bichos');for(let i=0;i<5;i++)spawnBalloon();rHold=now+3500}
+   if(postStage===3){som('bichos');for(let i=0;i<5;i++)spawnBalloon();rHold=Math.max(rHold,now+3500)}
    if(postStage===4){festa(now)}
   }else if(now>fimFesta){solta=now+1400;deaf=Math.max(deaf,now+1400);festa(now)} /* depois da última, repete a festa */
   else som('extra');
  }
- function festa(now){fimFesta=now+11000;secret();som('parabens',1.1)}
+ function festa(now){fimFesta=now+11000;secret()}
  function postTick(dt,t){
   const now=performance.now();
   if(now-lastBlowAt>90000){postOn=false;stopMic();return}
@@ -356,11 +356,11 @@ again.addEventListener('click',reset);
   }
   if(wnd!==wndPrev){msg.style.setProperty('--bw',wnd.toFixed(3));wndPrev=wnd}
   if(qd!==qPrev){msg.style.setProperty('--q',qd.toFixed(3));msg.classList.toggle('vazio',qd>0);qPrev=qd}
-  /* etapa 3: balões subindo, junto com os bichinhos */
+  /* etapa 3: balões subindo */
   if(postStage>=3&&bl){balAcc+=dt*forca*4;while(balAcc>=1){balAcc--;spawnBalloon()}}
-  /* etapa 3: bichinhos reagem */
-  const tg=(postStage>=3&&now<rHold)?1:0;rAmp+=(tg-rAmp)*Math.min(1,dt*(tg?10:3));
-  animTick(t,postStage>=3?rAmp:0);
+  /* bichinhos reagem desde o 1º sopro */
+  const tg=(postStage>=1&&now<rHold)?1:0;rAmp+=(tg-rAmp)*Math.min(1,dt*(tg?10:3));
+  animTick(t,postStage>=1?rAmp:0);
  }
  function endPost(){
   const was=postOn;postOn=false;postStage=0;postTotal=0;postInt=0;postBlow=false;postAcc=0;wnd=0;wndPrev=-1;rAmp=0;
