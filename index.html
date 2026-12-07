@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cartão de aniversário</title>
 <style>
@@ -8,7 +9,8 @@
 :root[data-theme="dark"]{--bg1:#3a2410;--bg2:#1f1209;--tx:#ffd9a8}
 @supports (height:1dvh){:root{--W:min(94vw,52dvh)}}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-html,body{height:100%;margin:0}
+html{background:var(--bg2);margin:0;min-height:100%}
+body{margin:0;position:fixed;inset:0}
 body{background:radial-gradient(circle at 50% 40%,var(--bg1),var(--bg2));color:var(--tx);font-family:Georgia,'Times New Roman',serif;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;-webkit-user-select:none;user-select:none}
 #stage{width:var(--W);aspect-ratio:5/8;perspective:1600px;position:relative}
 #card{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(calc(var(--mx,0)*4deg)) rotateX(calc(var(--my,0)*-3deg));box-shadow:0 20px 50px rgba(80,40,0,.35);border-radius:4px;background:#e9a24d}
@@ -95,7 +97,7 @@ transition:transform 1.7s cubic-bezier(.5,0,.2,1),box-shadow 1.7s;box-shadow:0 0
  <div id="frame"><img id="fi" alt=""></div>
  <div id="cover"><div class="in"><div class="n">1</div><div class="t">aninho!</div><div class="s">toque para abrir</div></div></div>
 </div></div>
-<button id="again">↻ ver de novo</button>
+
 
 <script>
 const LOW=/[?&]low\b/.test(location.search)||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2;
@@ -114,7 +116,7 @@ function mk(s){const l=document.createElement('div');const bg=!s;l.className='l'
  l.appendChild(p);sc.appendChild(l)}
 mk(null);LAY.forEach(mk);
 document.getElementById('fi').src=FR;
-const card=document.getElementById('card'),cover=document.getElementById('cover'),again=document.getElementById('again');
+const card=document.getElementById('card'),cover=document.getElementById('cover'),again=(document.getElementById('again')||document.createElement('b'));
 let tx=0,ty=0,cx=0,cy=0,last=0,isOpen=false;
 const cl=v=>Math.max(-1,Math.min(1,v));
 function pt(x,y){tx=cl((x/innerWidth-.5)*2);ty=cl((y/innerHeight-.5)*2);last=performance.now()}
