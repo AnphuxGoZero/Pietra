@@ -212,7 +212,7 @@ again.addEventListener('click',reset);
    parts.push(fromTop?{t:1,x:Math.random()*W,y:-10*k,vx:(Math.random()-.5)*60*k,vy:(40+Math.random()*120)*k,life:0,max:3+Math.random()*2.5,w:(5+Math.random()*6)*k,r:0,rot:Math.random()*7,vr:(Math.random()-.5)*10,c:CC[i%CC.length],ph:Math.random()*7}
    :{t:1,x:W*.506,y:H*.51,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120*k,life:0,max:2.5+Math.random()*2,w:(5+Math.random()*6)*k,r:0,rot:Math.random()*7,vr:(Math.random()-.5)*14,c:CC[i%CC.length],ph:Math.random()*7})}
  }
- function setTip(){const late=performance.now()-litAt>8000;tip.textContent=mic==='off'?'toque na vela! \u{1F382}':(mic==='on'&&late&&lit?'assopre ou\ntoque na vela! \u{1F32C}\uFE0F':'assopre a vela! \u{1F32C}\uFE0F')}
+ function setTip(){const el=performance.now()-litAt,late=el>8000,mid=el>4000;tip.textContent=mic==='off'?'toque na vela! \u{1F382}':(mic==='on'&&lit?(late?'assopre ou\ntoque na vela! \u{1F32C}\uFE0F':(mid?'assopre mais forte! \u{1F32C}\uFE0F':'assopre a vela! \u{1F32C}\uFE0F')):'assopre a vela! \u{1F32C}\uFE0F')}
  function tapOK(){return mic==='off'||mic==='pending'||performance.now()-litAt>8000}
  async function startMic(){
   const AC=window.AudioContext||window.webkitAudioContext;
